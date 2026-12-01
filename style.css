@@ -1152,6 +1152,17 @@ html, body {
   color: var(--color-cyan);
 }
 
+.spark-status-box.spark-status-error {
+  background: rgba(248, 113, 113, 0.1);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  color: #fca5a5;
+  text-align: center;
+}
+
+.spark-status-box.spark-status-error .spinner-inline {
+  display: none;
+}
+
 .spinner-inline {
   width: 16px;
   height: 16px;

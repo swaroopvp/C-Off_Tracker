@@ -527,6 +527,10 @@
 
       const rows = [];
 
+      let otherMonthCount = 0;
+
+      let otherMonthHeader = false;
+
 
 
       // Current month constraint: "also dont acceprt any date other than current month."
@@ -537,9 +541,31 @@
 
       const curMonth = curAnchor.getMonth() + 1;
 
+      const monthNames = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+
 
 
       for (const line of lines) {
+
+        if (/attendance report for the month/i.test(line)) {
+
+          const lowerLine = line.toLowerCase();
+
+          const yearMatch = lowerLine.match(/\b(20\d{2})\b/);
+
+          const foundMonthIdx = monthNames.findIndex((mName) => new RegExp(`\\b${mName}\\b`).test(lowerLine));
+
+          if ((foundMonthIdx !== -1 && (foundMonthIdx + 1) !== curMonth) || (yearMatch && Number(yearMatch[1]) !== curYear)) {
+
+            otherMonthHeader = true;
+
+          }
+
+          continue;
+
+        }
+
+
 
         // Strictly ignore report generation metadata and header lines
 
@@ -550,8 +576,6 @@
           /with PEN\b/i.test(line) ||
 
           /SPARK database/i.test(line) ||
-
-          /attendance report for the month/i.test(line) ||
 
           /regional design office/i.test(line) ||
 
@@ -586,6 +610,8 @@
         const [rY, rM] = dateISO.split('-').map(Number);
 
         if (rY !== curYear || rM !== curMonth) {
+
+          otherMonthCount++;
 
           continue;
 
@@ -650,6 +676,10 @@
         });
 
       }
+
+      rows.otherMonthCount = otherMonthCount;
+
+      rows.otherMonthHeader = otherMonthHeader;
 
       return rows;
 
@@ -743,6 +773,16 @@
 
       const rows = [];
 
+      let otherMonthCount = 0;
+
+      const curAnchor = TimeEngine.getAnchorDate();
+
+      const curYear = curAnchor.getFullYear();
+
+      const curMonth = curAnchor.getMonth() + 1;
+
+
+
       for (let r = dataStartRow; r < jsonData.length; r++) {
 
         const row = jsonData[r];
@@ -763,9 +803,9 @@
 
         const [rY, rM] = dateISO.split('-').map(Number);
 
-        const curAnchor = TimeEngine.getAnchorDate();
+        if (rY !== curYear || rM !== curMonth) {
 
-        if (rY !== curAnchor.getFullYear() || rM !== (curAnchor.getMonth() + 1)) {
+          otherMonthCount++;
 
           continue;
 
@@ -812,6 +852,8 @@
         });
 
       }
+
+      rows.otherMonthCount = otherMonthCount;
 
       return rows;
 
@@ -1704,6 +1746,8 @@
         this.inputSparkFile.addEventListener('change', (e) => {
 
           const file = e.target.files && e.target.files[0];
+
+          e.target.value = '';
 
           if (file) this.processSparkFile(file);
 
@@ -2983,13 +3027,39 @@
 
     // ==========================================================================
 
+    setSparkStatus(message, isError = false) {
+
+      if (!this.sparkImportStatus || !this.sparkStatusText) return;
+
+      this.sparkStatusText.textContent = message;
+
+      this.sparkImportStatus.classList.toggle('spark-status-error', isError);
+
+      this.sparkImportStatus.style.display = 'flex';
+
+      if (isError && (!this.modalSparkImport || !this.modalSparkImport.classList.contains('open'))) {
+
+        this.showToast(message);
+
+      }
+
+    }
+
+
+
     openSparkImportModal() {
 
       if (!this.modalSparkImport) return;
 
       this.pendingSparkRows = [];
 
-      this.sparkImportStatus.style.display = 'none';
+      if (this.sparkImportStatus) {
+
+        this.sparkImportStatus.style.display = 'none';
+
+        this.sparkImportStatus.classList.remove('spark-status-error');
+
+      }
 
       this.sparkPreviewContainer.style.display = 'none';
 
@@ -3023,9 +3093,7 @@
 
       const fileName = file.name || 'clipboard-image.png';
 
-      this.sparkImportStatus.style.display = 'flex';
-
-      this.sparkStatusText.textContent = `Reading ${fileName}...`;
+      this.setSparkStatus(`Reading ${fileName}...`, false);
 
       this.sparkPreviewContainer.style.display = 'none';
 
@@ -3139,15 +3207,23 @@
 
         if (!rows || rows.length === 0) {
 
-          if (isImage) {
+          let msg;
 
-            this.showToast('Screenshot resolution too low for OCR. Please click "Generate Attendance Report" on SPARK to download the PDF.');
+          if (rows && (rows.otherMonthCount > 0 || rows.otherMonthHeader)) {
+
+            msg = 'Please upload attendance report of current month';
+
+          } else if (isImage) {
+
+            msg = 'Screenshot resolution too low for OCR. Please click "Generate Attendance Report" on SPARK to download the PDF.';
 
           } else {
 
-            this.showToast('No valid attendance rows found in file');
+            msg = 'No valid attendance rows found in file';
 
           }
+
+          this.setSparkStatus(msg, true);
 
           return;
 
@@ -3159,9 +3235,9 @@
 
         console.error('SPARK extraction error:', err);
 
-        this.sparkImportStatus.style.display = 'none';
+        const msg = `Extraction failed: ${err.message || 'Could not parse file'}`;
 
-        this.showToast(`Extraction failed: ${err.message || 'Could not parse file'}`);
+        this.setSparkStatus(msg, true);
 
       }
 
@@ -3175,9 +3251,7 @@
 
         try {
 
-          this.sparkImportStatus.style.display = 'flex';
-
-          this.sparkStatusText.textContent = 'Reading image from clipboard...';
+          this.setSparkStatus('Reading image from clipboard...', false);
 
           this.sparkPreviewContainer.style.display = 'none';
 
@@ -3245,9 +3319,7 @@
 
     processSparkText(rawText) {
 
-      this.sparkImportStatus.style.display = 'flex';
-
-      this.sparkStatusText.textContent = 'Parsing SPARK table rows...';
+      this.setSparkStatus('Parsing SPARK table rows...', false);
 
       this.sparkPreviewContainer.style.display = 'none';
 
@@ -3261,15 +3333,13 @@
 
         if (!rows || rows.length === 0) {
 
-          if (isImage) {
+          const msg = (rows && (rows.otherMonthCount > 0 || rows.otherMonthHeader))
 
-            this.showToast('Screenshot resolution too low for OCR. Please click "Generate Attendance Report" on SPARK to download the PDF.');
+            ? 'Please upload attendance report of current month'
 
-          } else {
+            : 'No valid attendance rows found';
 
-            this.showToast('No valid attendance rows found in file');
-
-          }
+          this.setSparkStatus(msg, true);
 
           return;
 
@@ -3281,9 +3351,7 @@
 
         console.error(err);
 
-        this.sparkImportStatus.style.display = 'none';
-
-        this.showToast('Could not parse text');
+        this.setSparkStatus('Could not parse text', true);
 
       }
 
@@ -3481,7 +3549,9 @@
 
       if (finalRows.length === 0) {
 
-        this.showToast('No records matched the current month');
+        const msg = 'Please upload attendance report of current month';
+
+        this.setSparkStatus(msg, true);
 
         return;
 
@@ -3695,7 +3765,7 @@
 
       clearTimeout(this._t);
 
-      this._t = setTimeout(() => this.toastNotification.classList.remove('show'), 2000);
+      this._t = setTimeout(() => this.toastNotification.classList.remove('show'), 3000);
 
     }
 
