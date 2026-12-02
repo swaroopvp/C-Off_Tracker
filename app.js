@@ -2579,7 +2579,7 @@
 
         small: 'Small',
 
-        default: 'Default',
+        default: 'Medium',
 
         large: 'Large',
 
