@@ -416,6 +416,14 @@ html, body {
   color: #6b7c96 !important;
 }
 
+.minimal-table tbody tr.row-holiday {
+  background: rgba(56, 189, 248, 0.11);
+}
+
+.minimal-table tbody tr.row-holiday:hover {
+  background: rgba(56, 189, 248, 0.15);
+}
+
 .cell-status-ph {
   color: var(--color-red);
   font-weight: 600;
@@ -455,7 +463,7 @@ html, body {
 
 .cell-holiday-centered {
   text-align: center !important;
-  color: var(--color-red) !important;
+  color: #7dd3fc !important;
   font-weight: 600;
   font-size: calc(11.5px * var(--ui-font-scale));
   letter-spacing: 0.3px;
@@ -480,7 +488,6 @@ html, body {
   padding: 2px 5px;
   border-radius: 4px;
   display: inline-block;
-  text-transform: uppercase;
   letter-spacing: 0.2px;
 }
 
@@ -489,9 +496,19 @@ html, body {
   color: var(--color-cyan);
 }
 
+.remark-tag-coff {
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+}
+
 .remark-tag-leave {
   background: rgba(245, 158, 11, 0.15);
   color: var(--color-amber);
+}
+
+.remark-tag-neutral {
+  background: rgba(148, 163, 184, 0.15);
+  color: #94a3b8;
 }
 
 .table-empty-row td {
