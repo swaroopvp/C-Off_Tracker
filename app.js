@@ -2484,7 +2484,7 @@
 
             } else if (rec.status === 'A') {
 
-              remarksHtml = `<span class="remark-tag remark-tag-neutral">Absent</span>`;
+              remarksHtml = `<span class="remark-tag remark-tag-danger">Absent</span>`;
 
             } else if (rec.status === 'OD_HALF' || (rec.status === 'OD' && (rec.duration === 'FN' || rec.duration === 'AN'))) {
 
@@ -2538,7 +2538,7 @@
 
           } else if (rec && rec.status === 'A') {
 
-            remarksHtml = `<span class="remark-tag remark-tag-neutral">Absent</span>`;
+            remarksHtml = `<span class="remark-tag remark-tag-danger">Absent</span>`;
 
           }
 
@@ -3857,7 +3857,7 @@
 
           else if (row.status === 'CL_HALF') statusBadge = `<span class="remark-tag remark-tag-leave">Leave ${row.duration}</span>`;
 
-          else if (row.status === 'A') statusBadge = `<span class="remark-tag remark-tag-neutral">Absent</span>`;
+          else if (row.status === 'A') statusBadge = `<span class="remark-tag remark-tag-danger">Absent</span>`;
 
 
 

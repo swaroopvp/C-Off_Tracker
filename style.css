@@ -485,10 +485,11 @@ html, body {
 .remark-tag {
   font-size: calc(9.5px * var(--ui-font-scale));
   font-weight: 700;
-  padding: 2px 5px;
+  padding: 4px 6px;
   border-radius: 4px;
   display: inline-block;
   letter-spacing: 0.2px;
+  line-height: 1.25;
 }
 
 .remark-tag-od {
@@ -502,8 +503,13 @@ html, body {
 }
 
 .remark-tag-leave {
-  background: rgba(167, 139, 250, 0.16);
-  color: #c4b5fd;
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--color-amber);
+}
+
+.remark-tag-danger {
+  background: rgba(248, 113, 113, 0.15);
+  color: var(--color-red);
 }
 
 .remark-tag-neutral {
