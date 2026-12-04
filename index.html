@@ -10,7 +10,7 @@
   
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=202612041">
+  <link rel="stylesheet" href="style.css?v=202612042">
 
   <!-- SheetJS, PDF.js & Tesseract for Excel/CSV/PDF/OCR Parsing -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -327,14 +327,10 @@
 
         <!-- File Upload Dropzone / Quick Actions -->
         <div class="spark-upload-zone" id="sparkDropZone">
-          <div class="spark-upload-text-group">
-            <span class="spark-upload-main-text">Upload SPARK Attendance</span>
-            <span class="spark-upload-sub-text">Official PDF, screenshot, Excel or CSV &middot; Ctrl+V to paste</span>
-          </div>
+          <button type="button" class="btn-spark-browse" id="btnBrowseSparkFile">Choose File (PDF, Image, Excel, CSV)</button>
           <div class="spark-upload-btns-row">
-            <button type="button" class="btn-spark-browse" id="btnBrowseSparkFile">Choose File</button>
             <button type="button" class="btn-spark-paste-img" id="btnPasteSparkImage">Paste Image</button>
-            <button type="button" class="btn-spark-paste" id="btnTogglePasteArea">Paste Table Text</button>
+            <button type="button" class="btn-spark-paste" id="btnTogglePasteArea">Paste Text</button>
           </div>
         </div>
 
@@ -387,6 +383,6 @@
 
   </div>
 
-  <script src="app.js?v=202612041"></script>
+  <script src="app.js?v=202612042"></script>
 </body>
 </html>
