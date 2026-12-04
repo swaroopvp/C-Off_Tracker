@@ -1456,6 +1456,20 @@
 
       this.btnLogNewPunch.addEventListener('click', openPunch);
 
+      // Press-and-hold reveal on Home time and days targets
+      const holdTargets = Array.from(document.querySelectorAll('.hold-reveal-target'));
+      const releaseHolds = () => holdTargets.forEach((el) => el.classList.remove('holding'));
+      holdTargets.forEach((el) => {
+        el.addEventListener('pointerdown', () => el.classList.add('holding'));
+        el.addEventListener('pointerup', () => el.classList.remove('holding'));
+        el.addEventListener('pointerleave', () => el.classList.remove('holding'));
+        el.addEventListener('pointercancel', () => el.classList.remove('holding'));
+        el.addEventListener('contextmenu', (e) => e.preventDefault());
+      });
+      window.addEventListener('pointerup', releaseHolds);
+      window.addEventListener('pointercancel', releaseHolds);
+      window.addEventListener('blur', releaseHolds);
+
 
 
       // Punch modal live preview & dynamic punch block toggle
@@ -2262,7 +2276,7 @@
 
         this.valSeconds.textContent = String(s).padStart(2, '0');
 
-        this.valTotalMinutes.textContent = `(~${totalMinutes} Minutes)`;
+        this.valTotalMinutes.textContent = `~${totalMinutes} Minutes`;
 
         this.valTargetDesc.textContent = 'For a day of Compensatory Off.';
 
