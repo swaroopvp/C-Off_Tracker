@@ -1252,6 +1252,8 @@
 
       this.btnSparkleAction = document.getElementById('btnSparkleAction');
 
+      this.btnHomeUpload = document.getElementById('btnHomeUpload');
+
 
 
       // Navigation
@@ -1775,6 +1777,16 @@
 
 
       // SPARK Import Triggers
+
+      if (this.btnHomeUpload) {
+
+        this.btnHomeUpload.addEventListener('click', () => {
+
+          this.openSparkImportModal();
+
+        });
+
+      }
 
       if (this.btnSparkImageUpload) {
 
