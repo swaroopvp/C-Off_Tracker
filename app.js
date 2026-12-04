@@ -1804,6 +1804,8 @@
 
         this.btnBrowseSparkFile.addEventListener('click', () => {
 
+          this.clearSparkStatus();
+
           if (this.inputSparkFile) {
 
             this.inputSparkFile.value = '';
@@ -1821,6 +1823,8 @@
       if (this.btnPasteSparkImage) {
 
         this.btnPasteSparkImage.addEventListener('click', () => {
+
+          this.clearSparkStatus();
 
           this.pasteImageFromClipboard();
 
@@ -1972,6 +1976,8 @@
 
         this.btnTogglePasteArea.addEventListener('click', () => {
 
+          this.clearSparkStatus();
+
           const isHidden = (this.sparkPasteBox.style.display === 'none' || !this.sparkPasteBox.style.display);
 
           this.sparkPasteBox.style.display = isHidden ? 'flex' : 'none';
@@ -1994,7 +2000,7 @@
 
           if (!text) {
 
-            this.showToast('Please paste table text first');
+            this.setSparkStatus('Please paste table text first', true);
 
             return;
 
@@ -3285,17 +3291,41 @@
 
     // ==========================================================================
 
+    clearSparkStatus() {
+
+      if (this.sparkImportStatus) {
+
+        this.sparkImportStatus.style.display = 'none';
+
+        this.sparkImportStatus.classList.remove('spark-status-error');
+
+      }
+
+      this.hideToast();
+
+    }
+
+
+
     setSparkStatus(message, isError = false) {
 
-      if (!this.sparkImportStatus || !this.sparkStatusText) return;
+      const modalOpen = Boolean(this.modalSparkImport && this.modalSparkImport.classList.contains('open'));
 
-      this.sparkStatusText.textContent = message;
+      if (modalOpen && this.sparkImportStatus && this.sparkStatusText) {
 
-      this.sparkImportStatus.classList.toggle('spark-status-error', isError);
+        this.sparkStatusText.textContent = message;
 
-      this.sparkImportStatus.style.display = 'flex';
+        this.sparkImportStatus.classList.toggle('spark-status-error', isError);
 
-      if (isError && (!this.modalSparkImport || !this.modalSparkImport.classList.contains('open'))) {
+        this.sparkImportStatus.style.display = 'flex';
+
+        this.hideToast();
+
+        return;
+
+      }
+
+      if (isError) {
 
         this.showToast(message);
 
@@ -3311,13 +3341,7 @@
 
       this.pendingSparkRows = [];
 
-      if (this.sparkImportStatus) {
-
-        this.sparkImportStatus.style.display = 'none';
-
-        this.sparkImportStatus.classList.remove('spark-status-error');
-
-      }
+      this.clearSparkStatus();
 
       this.sparkPreviewContainer.style.display = 'none';
 
@@ -3336,6 +3360,8 @@
       if (!this.modalSparkImport) return;
 
       this.modalSparkImport.classList.remove('open');
+
+      this.clearSparkStatus();
 
       this.pendingSparkRows = [];
 
@@ -3549,9 +3575,7 @@
 
           } else {
 
-            this.sparkImportStatus.style.display = 'none';
-
-            this.showToast('No image in clipboard. Press Ctrl+V to paste directly.');
+            this.setSparkStatus('No image in clipboard. Press Ctrl+V to paste directly.', true);
 
           }
 
@@ -3559,15 +3583,13 @@
 
           console.warn('Clipboard read error:', err);
 
-          this.sparkImportStatus.style.display = 'none';
-
-          this.showToast('Clipboard access restricted. Press Ctrl+V to paste image directly.');
+          this.setSparkStatus('Clipboard access restricted. Press Ctrl+V to paste image directly.', true);
 
         }
 
       } else {
 
-        this.showToast('Please press Ctrl+V to paste your copied image.');
+        this.setSparkStatus('Please press Ctrl+V to paste your copied image.', true);
 
       }
 
@@ -4048,6 +4070,18 @@
       clearTimeout(this._t);
 
       this._t = setTimeout(() => this.toastNotification.classList.remove('show'), 3000);
+
+    }
+
+
+
+    hideToast() {
+
+      if (!this.toastNotification) return;
+
+      clearTimeout(this._t);
+
+      this.toastNotification.classList.remove('show');
 
     }
 
