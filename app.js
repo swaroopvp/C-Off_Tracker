@@ -1248,6 +1248,8 @@
 
       this.valDaysRemaining = document.getElementById('valDaysRemaining');
 
+      this.valCompPerDay = document.getElementById('valCompPerDay');
+
       this.valTargetDesc = document.getElementById('valTargetDesc');
 
       this.btnSparkleAction = document.getElementById('btnSparkleAction');
@@ -2277,6 +2279,22 @@
         this.valSeconds.textContent = String(s).padStart(2, '0');
 
         this.valTotalMinutes.textContent = `~${totalMinutes} Minutes`;
+
+        if (this.valCompPerDay) {
+
+          if (remainingWorkingDays > 0) {
+
+            const perDayMins = Math.round(neededSec / (60 * remainingWorkingDays));
+
+            this.valCompPerDay.textContent = `Requires ~${perDayMins} ${perDayMins === 1 ? 'minute' : 'minutes'} / day`;
+
+          } else {
+
+            this.valCompPerDay.textContent = `Requires ~${totalMinutes} ${totalMinutes === 1 ? 'minute' : 'minutes'} (no working days left)`;
+
+          }
+
+        }
 
         this.valTargetDesc.textContent = 'For a day of Compensatory Off.';
 
