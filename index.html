@@ -10,7 +10,7 @@
   
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=202612047">
+  <link rel="stylesheet" href="style.css?v=202612048">
 
   <!-- SheetJS, PDF.js & Tesseract for Excel/CSV/PDF/OCR Parsing -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -161,19 +161,35 @@
           </div>
         </div>
 
-        <!-- Office Hours Card -->
+        <!-- Office Hours Card (FN / AN) -->
         <div class="minimal-card">
-          <label class="setting-lbl">OFFICE HOURS</label>
-          <div class="input-inline-wrap">
-            <div class="time-field-wrap">
-              <span class="field-sub-lbl">In:</span>
-              <input type="time" id="cfgShiftStart" class="minimal-input-time" value="10:15:00" step="1">
-            </div>
-            <div class="time-field-wrap">
-              <span class="field-sub-lbl">Out:</span>
-              <input type="time" id="cfgShiftEnd" class="minimal-input-time" value="17:15:00" step="1">
-            </div>
+          <div class="flex-between">
+            <label class="setting-lbl">OFFICE HOURS (FN / AN)</label>
             <button id="btnSaveShiftTimes" class="btn-pill-action">Save</button>
+          </div>
+          <div class="session-hours-grid">
+            <div class="session-row">
+              <span class="session-row-lbl">FN</span>
+              <div class="time-field-wrap">
+                <span class="field-sub-lbl">Start:</span>
+                <input type="time" id="cfgFnStart" class="minimal-input-time" value="10:15:00" step="1">
+              </div>
+              <div class="time-field-wrap">
+                <span class="field-sub-lbl">End:</span>
+                <input type="time" id="cfgFnEnd" class="minimal-input-time" value="13:15:00" step="1">
+              </div>
+            </div>
+            <div class="session-row">
+              <span class="session-row-lbl">AN</span>
+              <div class="time-field-wrap">
+                <span class="field-sub-lbl">Start:</span>
+                <input type="time" id="cfgAnStart" class="minimal-input-time" value="14:00:00" step="1">
+              </div>
+              <div class="time-field-wrap">
+                <span class="field-sub-lbl">End:</span>
+                <input type="time" id="cfgAnEnd" class="minimal-input-time" value="17:15:00" step="1">
+              </div>
+            </div>
           </div>
         </div>
 
@@ -386,6 +402,6 @@
 
   </div>
 
-  <script src="app.js?v=202612046"></script>
+  <script src="app.js?v=202612048"></script>
 </body>
 </html>

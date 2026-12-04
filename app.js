@@ -20,6 +20,13 @@
 
   const TARGET_EXTRA_SECONDS = 10 * 3600; // Strictly 10:00:00 (36,000 seconds)
 
+  const DEFAULT_SESSIONS = {
+    fnStart: '10:15:00',
+    fnEnd: '13:15:00',
+    anStart: '14:00:00',
+    anEnd: '17:15:00'
+  };
+
 
 
   const DEFAULT_HOLIDAYS = [
@@ -370,7 +377,14 @@
 
             delete parsed.deductDeficit;
 
-
+            if (!parsed.sessions) {
+              parsed.sessions = {
+                fnStart: parsed.shiftStart || DEFAULT_SESSIONS.fnStart,
+                fnEnd: DEFAULT_SESSIONS.fnEnd,
+                anStart: DEFAULT_SESSIONS.anStart,
+                anEnd: parsed.shiftEnd || DEFAULT_SESSIONS.anEnd
+              };
+            }
 
             this.save(parsed);
 
@@ -414,9 +428,11 @@
 
         name: name,
 
-        shiftStart: '10:15:00',
+        shiftStart: DEFAULT_SESSIONS.fnStart,
 
-        shiftEnd: '17:15:00',
+        shiftEnd: DEFAULT_SESSIONS.anEnd,
+
+        sessions: { ...DEFAULT_SESSIONS },
 
         holidays: [...DEFAULT_HOLIDAYS],
 
@@ -1282,9 +1298,13 @@
 
       this.btnSaveName = document.getElementById('btnSaveName');
 
-      this.cfgShiftStart = document.getElementById('cfgShiftStart');
+      this.cfgFnStart = document.getElementById('cfgFnStart');
 
-      this.cfgShiftEnd = document.getElementById('cfgShiftEnd');
+      this.cfgFnEnd = document.getElementById('cfgFnEnd');
+
+      this.cfgAnStart = document.getElementById('cfgAnStart');
+
+      this.cfgAnEnd = document.getElementById('cfgAnEnd');
 
       this.btnSaveShiftTimes = document.getElementById('btnSaveShiftTimes');
 
@@ -1662,25 +1682,33 @@
 
 
 
-      // Settings: Save Office Hours (with seconds)
+      // Settings: Save Office Hours (FN / AN)
 
       this.btnSaveShiftTimes.addEventListener('click', () => {
+        const normalize = (val, fallback) => {
+          const v = (val || '').trim();
+          if (!v) return fallback;
+          return v.split(':').length === 2 ? `${v}:00` : v;
+        };
 
-        let startVal = this.cfgShiftStart.value.trim();
+        const fnStart = normalize(this.cfgFnStart.value, DEFAULT_SESSIONS.fnStart);
+        const fnEnd = normalize(this.cfgFnEnd.value, DEFAULT_SESSIONS.fnEnd);
+        const anStart = normalize(this.cfgAnStart.value, DEFAULT_SESSIONS.anStart);
+        const anEnd = normalize(this.cfgAnEnd.value, DEFAULT_SESSIONS.anEnd);
 
-        let endVal = this.cfgShiftEnd.value.trim();
+        const s1 = TimeEngine.timeStrToSec(fnStart);
+        const s2 = TimeEngine.timeStrToSec(fnEnd);
+        const s3 = TimeEngine.timeStrToSec(anStart);
+        const s4 = TimeEngine.timeStrToSec(anEnd);
 
+        if (s1 === null || s2 === null || s3 === null || s4 === null || s1 >= s2 || s2 > s3 || s3 >= s4) {
+          this.showToast('Invalid session timings (FN Start < FN End <= AN Start < AN End)');
+          return;
+        }
 
-
-        if (startVal && startVal.split(':').length === 2) startVal += ':00';
-
-        if (endVal && endVal.split(':').length === 2) endVal += ':00';
-
-
-
-        this.data.shiftStart = startVal || '10:15:00';
-
-        this.data.shiftEnd = endVal || '17:15:00';
+        this.data.sessions = { fnStart, fnEnd, anStart, anEnd };
+        this.data.shiftStart = fnStart;
+        this.data.shiftEnd = anEnd;
 
         Storage.save(this.data);
 
@@ -1714,9 +1742,7 @@
 
         this.newHolidayName.value = '';
 
-        this.renderHolidaysList();
-
-        this.renderHome();
+        this.renderAll();
 
         this.showToast('Holiday added');
 
@@ -1782,9 +1808,7 @@
 
         this.modalBulkHolidays.classList.remove('open');
 
-        this.renderHolidaysList();
-
-        this.renderHome();
+        this.renderAll();
 
         this.showToast('Holidays updated');
 
@@ -2628,23 +2652,18 @@
 
       this.inputSettingsName.value = this.data.name || '';
 
-      
+      const s = this.data.sessions || {
+        fnStart: this.data.shiftStart || DEFAULT_SESSIONS.fnStart,
+        fnEnd: DEFAULT_SESSIONS.fnEnd,
+        anStart: DEFAULT_SESSIONS.anStart,
+        anEnd: this.data.shiftEnd || DEFAULT_SESSIONS.anEnd
+      };
+      const padSec = (v) => (v && v.split(':').length === 2 ? `${v}:00` : v);
 
-      let start = this.data.shiftStart || '10:15:00';
-
-      let end = this.data.shiftEnd || '17:15:00';
-
-      if (start.split(':').length === 2) start += ':00';
-
-      if (end.split(':').length === 2) end += ':00';
-
-
-
-      this.cfgShiftStart.value = start;
-
-      this.cfgShiftEnd.value = end;
-
-
+      this.cfgFnStart.value = padSec(s.fnStart || DEFAULT_SESSIONS.fnStart);
+      this.cfgFnEnd.value = padSec(s.fnEnd || DEFAULT_SESSIONS.fnEnd);
+      this.cfgAnStart.value = padSec(s.anStart || DEFAULT_SESSIONS.anStart);
+      this.cfgAnEnd.value = padSec(s.anEnd || DEFAULT_SESSIONS.anEnd);
 
       this.applyFontSize(this.data && this.data.fontSize ? this.data.fontSize : 'default');
 
@@ -2661,20 +2680,6 @@
       Storage.save(this.data);
 
       this.applyFontSize(size);
-
-      const labelMap = {
-
-        small: 'Small',
-
-        default: 'Medium',
-
-        large: 'Large',
-
-        xlarge: 'Extra Large'
-
-      };
-
-      this.showToast(`Font size: ${labelMap[size] || size}`);
 
     }
 
@@ -2787,9 +2792,7 @@
 
             Storage.save(this.data);
 
-            this.renderHolidaysList();
-
-            this.renderHome();
+            this.renderAll();
 
           });
 

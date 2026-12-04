@@ -674,6 +674,26 @@ html, body {
   gap: 8px;
 }
 
+.session-hours-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.session-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.session-row-lbl {
+  width: 24px;
+  font-size: calc(11px * var(--ui-font-scale));
+  font-weight: 700;
+  color: var(--color-cyan);
+  flex-shrink: 0;
+}
+
 .time-field-wrap {
   flex: 1;
   min-width: 0;
