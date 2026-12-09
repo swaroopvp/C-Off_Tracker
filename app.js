@@ -19,6 +19,7 @@
   const STORAGE_KEY = 'compoff_pure_minimal_v1';
 
   const TARGET_EXTRA_SECONDS = 10 * 3600; // Strictly 10:00:00 (36,000 seconds)
+  const SINGLE_PUNCH_BADGE_HTML = '<div class="remark-stack"><span class="remark-tag remark-tag-danger">Absent</span><span class="remark-tag remark-tag-neutral">Single Punch</span></div>';
 
   const DEFAULT_SESSIONS = {
     fnStart: '10:15:00',
@@ -1478,15 +1479,33 @@
 
       this.btnLogNewPunch.addEventListener('click', openPunch);
 
-      // Press-and-hold reveal on Home time and days targets
+      // Press-and-hold reveal on Home time and days targets (without OS text selection/Copy popup)
+      const isEditableEl = (el) => Boolean(el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable));
+      document.addEventListener('selectstart', (e) => {
+        if (!isEditableEl(e.target)) e.preventDefault();
+      });
+      document.addEventListener('contextmenu', (e) => {
+        if (!isEditableEl(e.target)) e.preventDefault();
+      });
       const holdTargets = Array.from(document.querySelectorAll('.hold-reveal-target'));
       const releaseHolds = () => holdTargets.forEach((el) => el.classList.remove('holding'));
       holdTargets.forEach((el) => {
-        el.addEventListener('pointerdown', () => el.classList.add('holding'));
+        el.addEventListener('pointerdown', (e) => {
+          if (e.button && e.button !== 0) return;
+          const sel = window.getSelection ? window.getSelection() : null;
+          if (sel && sel.rangeCount) sel.removeAllRanges();
+          el.classList.add('holding');
+        });
+        el.addEventListener('touchstart', () => {
+          const sel = window.getSelection ? window.getSelection() : null;
+          if (sel && sel.rangeCount) sel.removeAllRanges();
+        }, { passive: true });
         el.addEventListener('pointerup', () => el.classList.remove('holding'));
         el.addEventListener('pointerleave', () => el.classList.remove('holding'));
         el.addEventListener('pointercancel', () => el.classList.remove('holding'));
         el.addEventListener('contextmenu', (e) => e.preventDefault());
+        el.addEventListener('selectstart', (e) => e.preventDefault());
+        el.addEventListener('dragstart', (e) => e.preventDefault());
       });
       window.addEventListener('pointerup', releaseHolds);
       window.addEventListener('pointercancel', releaseHolds);
@@ -2596,7 +2615,7 @@
 
           } else if (rec && hasIn !== hasOut) {
 
-            remarksHtml = `<span class="remark-tag remark-tag-neutral">Single Punch</span>`;
+            remarksHtml = SINGLE_PUNCH_BADGE_HTML;
 
           } else if (rec && rec.status === 'OD') {
 
@@ -3912,9 +3931,11 @@
 
           const outDisp = row.outTime ? row.outTime : (isNoPunchStatus ? '--' : '--:--:--');
 
+          const hasSinglePunch = Boolean(row.inTime) !== Boolean(row.outTime);
+
           let statusBadge = `<span class="remark-tag remark-tag-od">${row.status}</span>`;
 
-          if (row.status === 'P') statusBadge = 'Present';
+          if (row.status === 'P') statusBadge = hasSinglePunch ? `<span class="remark-tag remark-tag-danger">Absent</span>` : 'Present';
 
           else if (row.status === 'OD') statusBadge = `<span class="remark-tag remark-tag-od">OD</span>`;
 
@@ -3932,15 +3953,13 @@
 
           let extraHtml = '----';
 
-          const hasSinglePunch = Boolean(row.inTime) !== Boolean(row.outTime);
-
           if (row.netExtraSec > 0) {
 
             extraHtml = `<span class="remark-extra-green">${row.netExtraStr}</span>`;
 
           } else if (hasSinglePunch) {
 
-            extraHtml = `<span class="remark-tag remark-tag-neutral">Single Punch</span>`;
+            extraHtml = SINGLE_PUNCH_BADGE_HTML;
 
           }
 
